@@ -1,0 +1,31 @@
+from app.models.models import (
+    AuditLog,
+    Comment,
+    Discussion,
+    GithubIssue,
+    IntelligenceItem,
+    IntelligenceStatus,
+    IntelligenceType,
+    Project,
+    ProjectMember,
+    Role,
+    Tag,
+    User,
+    discussion_tags,
+)
+
+__all__ = [
+    "AuditLog",
+    "Comment",
+    "Discussion",
+    "GithubIssue",
+    "IntelligenceItem",
+    "IntelligenceStatus",
+    "IntelligenceType",
+    "Project",
+    "ProjectMember",
+    "Role",
+    "Tag",
+    "User",
+    "discussion_tags",
+]

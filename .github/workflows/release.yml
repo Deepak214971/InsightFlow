@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Test before release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Backend tests
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python -m pytest tests/ -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Frontend build
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run build
+
+  release:
+    name: Create GitHub release
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build changelog for release
+        id: changelog
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          {
+            echo "VERSION=$VERSION"
+            echo "body<<EOF"
+            echo "## Release v$VERSION"
+            echo ""
+            echo "See [CHANGELOG.md](./CHANGELOG.md) for the full list of changes."
+            echo ""
+            echo "### Highlights"
+            echo "- AI-Powered Collaboration Intelligence Platform"
+            echo "- Phase 9: production readiness (OAuth, RBAC, tenant isolation, observability)"
+            echo "- Phase 10: public launch"
+            echo ""
+            echo "### Deploy"
+            echo '```bash'
+            echo "docker compose up -d --build"
+            echo '```'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ steps.changelog.outputs.VERSION }}
+          body: ${{ steps.changelog.outputs.body }}
+          draft: false
+          prerelease: false
